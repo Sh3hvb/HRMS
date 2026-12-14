@@ -12,9 +12,6 @@ Arabic and English HR system that runs on one company PC. Everyone else opens it
 
 Keep that window open: closing it stops the system. To start it with Windows, put a shortcut to `start.bat` in `shell:startup`.
 
-To try it with made-up data first: run `start.bat` once, then `.venv\Scripts\python demo.py` and open
-`http://localhost:8001` (user `demo`, password `demo12345`). Your real data is not touched.
-
 ## First-time set-up, in this order
 
 1. **Company rules**: payroll start day, late rule, overtime rates, "count attendance from".
@@ -70,4 +67,3 @@ confirm the tax and insurance settings.**
 
 ثبّت Python ثم شغّل `start.bat` وافتح `http://localhost:8000` وأنشئ حساب المدير. زر اللغة أعلى الشاشة.
 رقم الموظف على جهاز البصمة يجب أن يطابق كود الموظف. راجع أول شهر مرتبات مع الشيت الحالي قبل الصرف.
-

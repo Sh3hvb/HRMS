@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Payslip') }} {{ run['month'] }}{% endblock %}
+{% block body %}
+<div class="head noprint"><a href="{{ url_for('payroll.view', run_id=run['id']) }}">{{ t('Back') }}</a><button type="button" data-print>{{ t('Print') }}</button></div>
+{% if run['status'] == 'draft' %}<div class="flash error noprint">{{ t('This payroll is still a draft.') }}</div>{% endif %}
+{% for emp_id, d in lines %}
+<div class="sheet slip">
+  <h2>{{ company }} — {{ t('Payslip') }} {{ run['month'] }}</h2>
+  <p><b>{{ d.code }} - {{ nm(d) }}</b><br>{{ d.job_title or '' }}{% if depts.get(d.department_id) %} · {{ depts[d.department_id] }}{% endif %}</p>
+  <p class="muted">{{ t('Present') }}: {{ d.present_days }} · {{ t('Absent') }}: {{ d.absent_days }} · {{ t('Leave') }}: {{ d.leave_days }} · {{ t('Late and early minutes') }}: {{ d.late_minutes }} · {{ t('Overtime (h)') }}: {{ d.ot_hours }}</p>
+  <table><thead><tr><th>{{ t('Earnings') }}</th><th class="n"></th></tr></thead>
+    {% for k, label in [('basic','Basic'),('allowances','Allowances'),('overtime','Overtime'),('bonus','Bonus')] if d[k] or k == 'basic' %}<tr><td>{{ t(label) }}</td><td class="n">{{ d[k]|money }}</td></tr>{% endfor %}
+    <thead><tr><th>{{ t('Deductions') }}</th><th class="n"></th></tr></thead>
+    {% for k, label in [('absence_deduction','Absence'),('unpaid_deduction','Unpaid leave'),('late_deduction','Late / early'),('penalty_deduction','Penalties'),('insurance','Insurance'),('tax','Income tax'),('martyrs','Martyrs fund'),('health','Health insurance'),('other_deduction','Other deductions'),('loan','Loans')] if d[k] %}<tr><td>{{ t(label) }}</td><td class="n">{{ d[k]|money }}</td></tr>{% endfor %}
+    <tfoot><tr><td>{{ t('Net salary') }}</td><td class="n">{{ d.net|money }}</td></tr></tfoot>
+  </table>
+  <div class="sign"><span>{{ t('Employee signature') }}: ______________</span><span>{{ t('HR') }}: ______________</span></div>
+</div>
+{% endfor %}
+{% endblock %}

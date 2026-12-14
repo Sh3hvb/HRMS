@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t(title) }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t(title) }} — {{ t('Excel upload') }}</h1><a href="{{ back }}">{{ t('Back') }}</a></div>
+{% if done %}<div class="flash">{{ done }}</div>{% endif %}
+{% if errors %}<div class="flash error"><b>{{ t('Nothing was saved. Fix these rows:') }}</b>
+  <ul>{% for e in errors[:50] %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="card">
+  <p>{{ t(help) }}</p>
+  <p><a class="btn alt" href="{{ template_url }}">{{ t('Download Excel template') }}</a></p>
+  <form method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="file" name="file" accept="{{ accept or '.xlsx,.csv' }}" required>
+    {% if pending_box %}<label><input type="checkbox" name="pending" value="1"> {{ t('Import as pending (needs approval)') }}</label>{% endif %}
+    <button>{{ t('Upload') }}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Absence analysis') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('Absence analysis') }} <span class="muted"><bdi dir="ltr">{{ a.start }} → {{ a.end }}</bdi></span></h1>
+  <a class="btn alt" href="{{ url_for('reports.index', month=a.month, export=1) }}">{{ t('Export to Excel with charts') }}</a></div>
+<form class="filters"><input type="month" name="month" value="{{ a.month }}"><button>{{ t('Show') }}</button></form>
+<p class="muted">{{ t('Absences include vacations (not business missions) and absence without permission.') }}</p>
+<div class="stats">
+  <div class="stat"><b>{{ a.headcount }}</b><span>{{ t('Factory headcount') }}</span></div>
+  <div class="stat"><b>{{ a.total }}</b><span>{{ t('Total absences') }}</span></div>
+  <div class="stat"><b>{{ a.rate }}%</b><span>{{ t('Absence rate of headcount %') }}</span></div>
+  <div class="stat"><b>{{ a.avg_daily }}</b><span>{{ t('Average absences per day') }}</span></div>
+  <div class="stat"><b>{{ a.unexcused }}</b><span>{{ t('Absences without permission') }}</span></div>
+  <div class="stat"><b>{{ a.unexcused_share }}%</b><span>{{ t('Without permission, share of total absences %') }}</span></div>
+</div>
+<div class="card"><h2>{{ t('Daily absences') }}</h2>
+  {% if a.daily %}{% set top = a.daily|map(attribute='value')|max %}
+  <div class="bars">{% for x in a.daily %}<div title="{{ x.date }}: {{ x.value }} ({{ x.pct }}%)"><span>{{ x.value }}</span><i style="height:{{ (75 * x.value / top) if top else 0 }}%"></i><span>{{ x.date[8:] }}</span></div>{% endfor %}</div>
+  {% else %}<p class="muted">{{ t('No attendance data yet') }}</p>{% endif %}
+</div>
+<div class="two">
+  <div class="card"><h2>{{ t('Absences by department') }}</h2><table>{% for name, n in a.depts %}<tr><td>{{ name }}</td><td class="n">{{ n }}</td><td style="width:45%"><div class="meter"><i style="width:{{ 100 * n / a.depts[0][1] }}%"></i></div></td></tr>{% else %}<tr><td class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}</table></div>
+  <div class="card"><h2>{{ t('Most absent') }}</h2><table><tr><th>{{ t('Name') }}</th><th class="n">{{ t('Absences') }}</th><th class="n">{{ t('Without permission') }}</th></tr>{% for p in a.top_absent %}<tr><td>{{ p.code }} - {{ p.name }}</td><td class="n">{{ p.absences }}</td><td class="n">{{ p.unexcused }}</td></tr>{% endfor %}</table></div>
+  <div class="card"><h2>{{ t('Most often late') }}</h2><table><tr><th>{{ t('Name') }}</th><th class="n">{{ t('Times late') }}</th><th class="n">{{ t('Late (min)') }}</th></tr>{% for p in a.top_late %}<tr><td>{{ p.code }} - {{ p.name }}</td><td class="n">{{ p.late_count }}</td><td class="n">{{ p.late }}</td></tr>{% endfor %}</table></div>
+  <div class="card"><h2>{{ t('Late 3+ times and absent without permission') }}</h2><table><tr><th>{{ t('Name') }}</th><th class="n">{{ t('Times late') }}</th><th class="n">{{ t('Without permission') }}</th></tr>{% for p in a.late_and_absent %}<tr><td>{{ p.code }} - {{ p.name }}</td><td class="n">{{ p.late_count }}</td><td class="n">{{ p.unexcused }}</td></tr>{% endfor %}</table></div>
+</div>
+{% endblock %}

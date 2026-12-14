@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Vacations') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('Vacations') }}</h1>
+  <div class="actions"><a class="btn" href="{{ url_for('leaves.new') }}">{{ t('Add vacation') }}</a><a class="btn alt" href="{{ url_for('leaves.import_') }}">{{ t('Excel upload') }}</a></div>
+</div>
+<form class="filters">
+  <input type="month" name="month" value="{{ month }}">
+  <select name="status"><option value="">{{ t('All') }}</option>{% for s in ['pending', 'approved', 'rejected'] %}<option value="{{ s }}" {{ 'selected' if status == s }}>{{ t(s|capitalize) }}</option>{% endfor %}</select>
+  <button>{{ t('Show') }}</button>
+</form>
+<div class="card flush table-wrap"><table>
+  <thead><tr><th>{{ t('Code') }}</th><th>{{ t('Name') }}</th><th>{{ t('Leave type') }}</th><th>{{ t('From') }}</th><th>{{ t('To') }}</th><th class="n">{{ t('Days') }}</th><th>{{ t('Status') }}</th><th>{{ t('Notes') }}</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr><td>{{ r['code'] }}</td><td><a href="{{ url_for('employees.profile', emp_id=r['employee_id']) }}">{{ nm(r) }}</a></td>
+    <td>{{ r['type_ar'] if lang == 'ar' else r['type_en'] }}</td><td>{{ r['start'] }}</td><td>{{ r['end'] }}</td><td class="n">{{ '%g' % r['days'] }}</td>
+    <td><span class="tag {{ r['status'] }}">{{ t(r['status']|capitalize) }}</span></td><td>{{ r['note'] }}</td>
+    <td class="actions">
+      {% for action, label in [('approved', 'Approve'), ('rejected', 'Reject'), ('delete', 'Delete')] if action != r['status'] %}
+      <form method="post" action="{{ url_for('leaves.decide', row_id=r['id'], action=action) }}" {% if action == 'delete' %}data-confirm="{{ t('Delete this record?') }}"{% endif %}><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link {{ 'danger' if action != 'approved' }}">{{ t(label) }}</button></form>
+      {% endfor %}
+    </td></tr>
+  {% else %}<tr><td colspan="9" class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

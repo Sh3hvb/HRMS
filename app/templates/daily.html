@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Daily attendance') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('Daily attendance') }}</h1>
+  <div class="actions">
+    <form method="post" action="{{ url_for('attendance.sync') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ t('Read fingerprint devices now') }}</button></form>
+    <a class="btn alt" href="{{ url_for('attendance.punch', date=day) }}">{{ t('Manual attendance') }}</a>
+    <a class="btn alt" href="{{ url_for('attendance.import_') }}">{{ t('Import from file') }}</a>
+    <a class="btn alt" href="{{ url_for('attendance.users') }}">{{ t('Fingerprint IDs') }}</a>
+    <a class="btn alt" href="{{ url_for('attendance.daily', date=day, dept=dept, only=only, export=1) }}">{{ t('Export to Excel') }}</a>
+  </div>
+</div>
+<form class="filters">
+  <input type="date" name="date" value="{{ day }}">
+  <select name="dept"><option value="">{{ t('All departments') }}</option>{% for k, v in depts %}<option value="{{ k }}" {{ 'selected' if dept == k }}>{{ v }}</option>{% endfor %}</select>
+  <select name="only"><option value="">{{ t('All') }}</option>{% for k, v in [('present', 'Present'), ('absent', 'Absent'), ('late', 'Late'), ('missing', 'One punch only'), ('leave', 'Leave')] %}<option value="{{ k }}" {{ 'selected' if only == k }}>{{ t(v) }}</option>{% endfor %}</select>
+  <button>{{ t('Show') }}</button>
+</form>
+<p>{% for k, v in counts.items() %}<span class="tag {{ k }}">{{ t(status[k]) }}: {{ v }}</span> {% endfor %}</p>
+<div class="card flush table-wrap"><table>
+  <thead><tr><th>{{ t('Code') }}</th><th>{{ t('Name') }}</th><th>{{ t('Status') }}</th><th>{{ t('In') }}</th><th>{{ t('Out') }}</th><th class="n">{{ t('Late (min)') }}</th><th class="n">{{ t('Early (min)') }}</th><th></th></tr></thead>
+  <tbody>
+  {% for e, r in rows %}
+  <tr><td>{{ e['code'] }}</td><td><a href="{{ url_for('attendance.employee_month', emp_id=e['id'], month=day[:7]) }}">{{ nm(e) }}</a></td>
+    <td><span class="tag {{ r.status }}">{{ nm(r.leave) if r.leave else t(status[r.status]) }}</span>{% if r.missing %} <span class="tag nodata">{{ t('One punch only') }}</span>{% endif %}</td>
+    <td>{{ r['in'].strftime('%H:%M') if r['in'] }}</td><td>{{ r.out.strftime('%H:%M') if r.out }}</td>
+    <td class="n {{ 'warn' if r.late }}">{{ r.late or '' }}</td><td class="n {{ 'warn' if r.early }}">{{ r.early or '' }}</td>
+    <td><a href="{{ url_for('attendance.punch', date=day, employee_id=e['id']) }}">{{ t('Fix') }}</a></td></tr>
+  {% else %}<tr><td colspan="8" class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

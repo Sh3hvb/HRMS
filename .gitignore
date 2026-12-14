@@ -1,0 +1,27 @@
+# Python build and virtual-environment files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# HRMS runtime data — never publish employee, attendance, or payroll records
+data/
+*.db
+*.db-shm
+*.db-wal
+secret.key
+
+# Local environment configuration
+.env
+.env.*
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

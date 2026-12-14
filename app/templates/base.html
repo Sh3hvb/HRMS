@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ 'rtl' if lang == 'ar' else 'ltr' }}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{{ t('HR system') }}{% endblock %} · {{ company or 'HRMS' }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+{% macro nav(endpoint, label, roles=None) -%}
+  {%- if roles is none or can(*roles) -%}
+  {%- set href = url_for(endpoint, **kwargs) -%}
+  <a href="{{ href }}" class="{{ 'on' if request.path == href }}">{{ t(label) }}</a>
+  {%- endif -%}
+{%- endmacro %}
+{% macro flashes() %}
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+  <div class="flash {{ category }}">{{ message }}</div>
+  {% endfor %}
+{% endmacro %}
+{% if user %}
+<div class="layout">
+<nav class="side">
+  <div class="brand">{{ company }}</div>
+  {{ nav('core.dashboard', 'Dashboard') }}
+  <div class="group">{{ t('People') }}</div>
+  {{ nav('employees.index', 'Employees') }}
+  {{ nav('reports.papers', 'Missing papers', ['hr']) }}
+  {% if can('hr') %}
+  <div class="group">{{ t('Attendance and leave') }}</div>
+  {{ nav('attendance.daily', 'Daily attendance') }}
+  {{ nav('attendance.monthly', 'Monthly sheet') }}
+  {{ nav('leaves.index', 'Vacations') }}
+  {{ nav('leaves.balances', 'Leave balances') }}
+  {{ nav('entries.index', 'Penalties', name='penalties') }}
+  {{ nav('entries.index', 'Bonuses and overtime', name='adjustments') }}
+  {% endif %}
+  <div class="group">{{ t('Money') }}</div>
+  {{ nav('payroll.index', 'Payroll') }}
+  {{ nav('entries.loan_list', 'Loans and advances') }}
+  {% if can('hr') %}
+  <div class="group">{{ t('Reports') }}</div>
+  {{ nav('reports.index', 'Absence analysis') }}
+  {{ nav('reports.turnover', 'Joiners and leavers') }}
+  <div class="group">{{ t('Setup') }}</div>
+  {{ nav('admin.dept_list', 'Departments') }}
+  {{ nav('admin.shift_list', 'Shifts') }}
+  {{ nav('admin.holiday_list', 'Official holidays') }}
+  {{ nav('leaves.type_list', 'Leave types', []) }}
+  {{ nav('attendance.device_list', 'Fingerprint devices', []) }}
+  {{ nav('admin.settings', 'Company rules', []) }}
+  {{ nav('admin.ins_list', 'Social insurance by year', []) }}
+  {{ nav('admin.users', 'Users', []) }}
+  {{ nav('admin.audit', 'Activity log', []) }}
+  {{ nav('admin.backup', 'Download backup', []) }}
+  {% endif %}
+</nav>
+<main class="main">
+  <div class="top">
+    <a href="{{ url_for('core.set_lang', code='en' if lang == 'ar' else 'ar', next=request.full_path) }}">{{ 'English' if lang == 'ar' else 'العربية' }}</a>
+    <a href="{{ url_for('core.password') }}">{{ user['name'] or user['username'] }}</a>
+    <form method="post" action="{{ url_for('core.logout') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">{{ t('Sign out') }}</button></form>
+  </div>
+  {{ flashes() }}
+  {% block body %}{% endblock %}
+</main>
+</div>
+{% else %}
+<div class="auth">
+  <p><a href="{{ url_for('core.set_lang', code='en' if lang == 'ar' else 'ar', next=request.path) }}">{{ 'English' if lang == 'ar' else 'العربية' }}</a></p>
+  {{ flashes() }}
+  {{ self.body() }}
+</div>
+{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

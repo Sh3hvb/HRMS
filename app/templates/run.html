@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Payroll') }} {{ run['month'] }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('Payroll') }} {{ run['month'] }} <span class="tag {{ run['status'] }}">{{ t(run['status']|capitalize) }}</span></h1>
+  <div class="actions">
+    {% if run['status'] == 'draft' %}
+      <form method="post" action="{{ url_for('payroll.calculate') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="month" value="{{ run['month'] }}"><button class="alt">{{ t('Recalculate') }}</button></form>
+      {% if can('finance') %}
+      <form method="post" action="{{ url_for('payroll.decide', run_id=run['id'], action='approve') }}" data-confirm="{{ t('Approve and lock this payroll?') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button>{{ t('Approve and lock') }}</button></form>
+      <form method="post" action="{{ url_for('payroll.decide', run_id=run['id'], action='delete') }}" data-confirm="{{ t('Delete this record?') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="alt">{{ t('Delete') }}</button></form>
+      {% endif %}
+    {% elif can('finance') %}
+      <form method="post" action="{{ url_for('payroll.decide', run_id=run['id'], action='reopen') }}" data-confirm="{{ t('Reopen this approved payroll?') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="alt">{{ t('Reopen') }}</button></form>
+    {% endif %}
+    <a class="btn alt" href="{{ url_for('payroll.payslips', run_id=run['id']) }}">{{ t('Print payslips') }}</a>
+    <a class="btn alt" href="{{ url_for('payroll.export', run_id=run['id']) }}">{{ t('Export to Excel') }}</a>
+  </div>
+</div>
+<p class="muted">{{ t('Period') }}: <bdi dir="ltr">{{ start }} → {{ end }}</bdi></p>
+{% if pending and run['status'] == 'draft' %}<div class="flash error">{{ t('{n} vacation requests in this period are still pending.', n=pending) }}</div>{% endif %}
+<div class="card flush table-wrap"><table>
+  <thead><tr><th>{{ t('Code') }}</th><th>{{ t('Name') }}</th>{% for k, label in columns %}<th class="n">{{ t(label) }}</th>{% endfor %}<th>{{ t('Check') }}</th></tr></thead>
+  <tbody>
+  {% for emp_id, d in lines %}
+  <tr><td>{{ d.code }}</td><td style="white-space:nowrap"><a href="{{ url_for('payroll.payslips', run_id=run['id'], employee=emp_id) }}">{{ nm(d) }}</a></td>
+    {% for k, label in columns %}<td class="n">{% if k == 'net' %}<b class="{{ 'bad' if d[k] < 0 }}">{{ d[k]|money }}</b>{% else %}{{ d[k]|money }}{% endif %}</td>{% endfor %}
+    <td class="warn" style="min-width:200px">{% for w in d.warnings %}{{ t(warnings[w]) }}{{ '، ' if lang == 'ar' and not loop.last else ('; ' if not loop.last) }}{% endfor %}</td></tr>
+  {% endfor %}
+  </tbody>
+  <tfoot><tr><td></td><td>{{ t('Total') }}</td>{% for k, label in columns %}<td class="n">{{ totals[k]|money }}</td>{% endfor %}<td></td></tr></tfoot>
+</table></div>
+{% endblock %}

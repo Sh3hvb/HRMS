@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t(title) }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t(title) }}</h1>{% if back %}<a href="{{ back }}">{{ t('Back') }}</a>{% endif %}</div>
+{% if note %}<div class="note">{{ note }}</div>{% endif %}
+<form method="post" class="card" {% if action %}action="{{ action }}"{% endif %}>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="grid">
+  {% for f in fields %}
+    {% set v = values.get(f.name) %}
+    {% if v is none %}{% set v = '' %}{% endif %}
+    {% if v is float %}{% set v = '%.10g' % v %}{% endif %}
+    <div class="field">
+    {% if f.type == 'checkbox' %}
+      <div class="checks"><label><input type="checkbox" name="{{ f.name }}" value="1" {{ 'checked' if v|string in ['1', 'True'] }}> {{ t(f.label) }}</label></div>
+    {% else %}
+      <label for="f_{{ f.name }}">{{ t(f.label) }}{% if f.required %} *{% endif %}</label>
+      {% if f.type == 'select' %}
+        <select id="f_{{ f.name }}" name="{{ f.name }}" {{ 'required' if f.required }} {% if f.name == 'employee_id' %}data-search="{{ t('Search by code or name') }}"{% endif %}>
+          <option value="">—</option>
+          {% for key, label in f.choices() %}<option value="{{ key }}" {{ 'selected' if v|string == key|string }}>{{ label }}</option>{% endfor %}
+        </select>
+      {% elif f.type == 'multi' %}
+        <div class="checks">
+          {% for key, label in f.choices() %}<label><input type="checkbox" name="{{ f.name }}" value="{{ key }}" {{ 'checked' if key in (v|string).split(',') }}> {{ label }}</label>{% endfor %}
+        </div>
+      {% elif f.type == 'textarea' %}
+        <textarea id="f_{{ f.name }}" name="{{ f.name }}" {{ 'required' if f.required }}>{{ v }}</textarea>
+      {% elif f.type in ['number', 'signed'] %}
+        <input id="f_{{ f.name }}" type="number" step="any" name="{{ f.name }}" value="{{ v }}" {{ 'required' if f.required }}>
+      {% else %}
+        <input id="f_{{ f.name }}" type="{{ f.type }}" name="{{ f.name }}" value="{{ v if f.type != 'password' else '' }}" {{ 'required' if f.required }}>
+      {% endif %}
+    {% endif %}
+    {% if f.help %}<small>{{ t(f.help) }}</small>{% endif %}
+    </div>
+  {% endfor %}
+  </div>
+  <p><button>{{ t(submit) }}</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Monthly sheet') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('Monthly sheet') }} <span class="muted"><bdi dir="ltr">{{ start }} → {{ end }}</bdi></span></h1>
+  <div class="actions">
+    <form method="post" action="{{ url_for('attendance.approve_overtime') }}" data-confirm="{{ t('Approve all overtime measured by the device for this month?') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="month" value="{{ month }}">{% if not auto_ot %}<button class="alt">{{ t('Approve device overtime') }}</button>{% endif %}</form>
+    <a class="btn alt" href="{{ url_for('attendance.monthly', month=month, dept=dept, export=1) }}">{{ t('Export to Excel') }}</a>
+  </div>
+</div>
+<form class="filters">
+  <input type="month" name="month" value="{{ month }}">
+  <select name="dept"><option value="">{{ t('All departments') }}</option>{% for k, v in depts %}<option value="{{ k }}" {{ 'selected' if dept == k }}>{{ v }}</option>{% endfor %}</select>
+  <button>{{ t('Show') }}</button>
+</form>
+<p class="muted">{{ marks.present }} = {{ t('Present') }} · {{ marks.absent }} = {{ t('Absent') }} · {{ marks.leave }} = {{ t('Leave') }} · {{ marks.holiday }} = {{ t('Holiday') }} · {{ marks.rest }} = {{ t('Rest day') }} · {{ marks.nodata }} = {{ t('No data') }} · <b class="warn">{{ t('Orange = late') }}</b></p>
+<div class="card flush table-wrap"><table class="att">
+  <thead><tr><th class="name">{{ t('Name') }}</th>{% for d in days %}<th>{{ d.day }}</th>{% endfor %}<th>{{ t('Present') }}</th><th>{{ t('Absent') }}</th><th>{{ t('Late (min)') }}</th></tr></thead>
+  <tbody>
+  {% for e, recs, s in data %}
+  <tr><td class="name"><a href="{{ url_for('attendance.employee_month', emp_id=e['id'], month=month) }}">{{ e['code'] }} - {{ nm(e) }}</a></td>
+    {% for r in recs %}<td class="{{ r.status }} {{ 'late' if r.late }}">{{ marks[r.status] }}</td>{% endfor %}
+    <td>{{ s.present }}</td><td>{{ s.absent }}</td><td>{{ s.late }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% if pages > 1 %}<div class="actions">{% for p in range(1, pages + 1) %}<a class="btn {{ '' if p == page else 'alt' }}" href="{{ url_for('attendance.monthly', month=month, dept=dept, page=p) }}">{{ p }}</a>{% endfor %}</div>{% endif %}
+{% endblock %}

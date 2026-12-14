@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ nm(emp) }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ emp['code'] }} - {{ nm(emp) }} {% if emp['status'] != 'active' %}<span class="tag rejected">{{ t('Terminated') }}</span>{% endif %}</h1>
+  {% if hr %}<div class="actions">
+    <a class="btn" href="{{ url_for('employees.edit', emp_id=emp['id']) }}">{{ t('Edit') }}</a>
+    <a class="btn alt" href="{{ url_for('attendance.employee_month', emp_id=emp['id']) }}">{{ t('Attendance') }}</a>
+    <a class="btn alt" href="{{ url_for('leaves.new', employee_id=emp['id']) }}">{{ t('Add vacation') }}</a>
+    <a class="btn alt" href="{{ url_for('entries.new', name='penalties', employee_id=emp['id']) }}">{{ t('Add penalty') }}</a>
+    <a class="btn alt" href="{{ url_for('employees.letter', emp_id=emp['id'], kind='salary') }}">{{ t('Salary letter') }}</a>
+    <a class="btn alt" href="{{ url_for('employees.letter', emp_id=emp['id'], kind='experience') }}">{{ t('Experience certificate') }}</a>
+    <a class="btn alt" href="{{ url_for('employees.letter', emp_id=emp['id'], kind='warning') }}">{{ t('Warning letter') }}</a>
+    {% if emp['status'] == 'active' %}<a class="btn alt" href="{{ url_for('employees.terminate', emp_id=emp['id']) }}">{{ t('End of service') }}</a>
+    {% else %}<form method="post" action="{{ url_for('employees.terminate', emp_id=emp['id']) }}" data-confirm="{{ t('Return this employee to active?') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="alt">{{ t('Rehire') }}</button></form>{% endif %}
+  </div>{% endif %}
+</div>
+<div class="card"><dl class="info">{% for label, value in info %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+  {% if emp['termination_date'] %}<div><dt>{{ t('Last working day') }}</dt><dd>{{ emp['termination_date'] }} ({{ t(emp['termination_reason']|replace('_', ' ')|capitalize) }})</dd></div>{% endif %}
+</dl></div>
+
+{% if hr %}
+<div class="card"><h2>{{ t('Employee papers') }}</h2>
+  {% if missing %}<p class="bad">{{ t('Missing:') }} {{ missing|join('، ' if lang == 'ar' else ', ') }}</p>{% endif %}
+  <div class="table-wrap"><table><thead><tr><th>{{ t('Paper') }}</th><th>{{ t('File') }}</th><th>{{ t('Expiry date') }}</th><th>{{ t('Notes') }}</th><th></th></tr></thead><tbody>
+  {% for d in docs %}<tr><td>{{ doc_names.get(d['doc_type'], d['doc_type']) }}</td>
+    <td>{% if d['stored'] %}<a href="{{ url_for('employees.download', doc_id=d['id']) }}">{{ d['filename'] }}</a>{% else %}<span class="muted">{{ t('Received on paper') }}</span>{% endif %}</td>
+    <td class="{{ 'bad' if d['expiry'] and d['expiry'] < today }}">{{ d['expiry'] }}</td><td>{{ d['note'] }}</td>
+    <td><form method="post" action="{{ url_for('employees.delete_doc', doc_id=d['id']) }}" data-confirm="{{ t('Delete this record?') }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link danger">{{ t('Delete') }}</button></form></td></tr>
+  {% else %}<tr><td colspan="5" class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <form class="filters" method="post" enctype="multipart/form-data" action="{{ url_for('employees.upload', emp_id=emp['id']) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <select name="doc_type" required>{% for k, v in doc_types %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+    <input type="file" name="file">
+    <label>{{ t('Expiry date') }} <input type="date" name="expiry"></label>
+    <input name="note" placeholder="{{ t('Notes') }}">
+    <button>{{ t('Add paper') }}</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="two">
+  <div class="card"><h2>{{ t('Vacation balance') }} {{ year }}</h2>
+    <p>{{ t('Entitlement') }}: <b>{{ balance.entitlement }}</b> · {{ t('Adjustment') }}: <b>{{ balance.adjustment }}</b> · {{ t('Used') }}: <b>{{ balance.used }}</b> · {{ t('Remaining') }}: <b>{{ balance.remaining }}</b></p>
+    <table>{% for l in leaves %}<tr><td>{{ nm(l) }}</td><td><bdi dir="ltr">{{ l['start'] }} → {{ l['end'] }}</bdi></td><td class="n">{{ '%g' % l['days'] }}</td><td><span class="tag {{ l['status'] }}">{{ t(l['status']|capitalize) }}</span></td></tr>{% endfor %}</table>
+  </div>
+  <div class="card"><h2>{{ t('Penalties, bonuses and permissions') }}</h2>
+    <table>{% for x in entries %}<tr><td>{{ x['date'] }}</td><td>{{ t(x['category']|capitalize) }} ({{ t(x['unit']|replace('_', ' ')|capitalize) }})</td><td class="n">{{ '%g' % x['value'] if x['unit'] != 'warning' }}</td><td>{{ x['reason'] }}</td></tr>
+    {% else %}<tr><td class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}</table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px"><h2>{{ t('Custody (company items held)') }}</h2>
+  <div class="table-wrap"><table><thead><tr><th>{{ t('Item') }}</th><th>{{ t('Serial') }}</th><th>{{ t('Given') }}</th><th>{{ t('Returned') }}</th><th>{{ t('Notes') }}</th></tr></thead><tbody>
+  {% for c in custody %}<tr><td>{{ c['item'] }}</td><td>{{ c['serial'] }}</td><td>{{ c['given'] }}</td>
+    <td>{% if c['returned'] %}{{ c['returned'] }}{% elif hr %}<form method="post" action="{{ url_for('employees.return_custody', row_id=c['id']) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">{{ t('Mark returned') }}</button></form>{% endif %}</td><td>{{ c['note'] }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if hr %}<form class="filters" method="post" action="{{ url_for('employees.add_custody', emp_id=emp['id']) }}">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input name="item" placeholder="{{ t('Item') }}" required><input name="serial" placeholder="{{ t('Serial') }}"><input name="note" placeholder="{{ t('Notes') }}"><button>{{ t('Add') }}</button>
+  </form>{% endif %}
+</div>
+{% endblock %}

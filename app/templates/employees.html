@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Employees') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('Employees') }} <span class="muted">{{ total }}</span></h1>
+  <div class="actions">
+    {% if can('hr') %}<a class="btn" href="{{ url_for('employees.edit', emp_id=0) }}">{{ t('Add employee') }}</a>
+    <a class="btn alt" href="{{ url_for('employees.import_') }}">{{ t('Excel upload') }}</a>{% endif %}
+    <a class="btn alt" href="{{ url_for('employees.export') }}">{{ t('Export to Excel') }}</a>
+  </div>
+</div>
+<form class="filters">
+  <input type="search" name="q" value="{{ q }}" placeholder="{{ t('Code, name, national ID or phone') }}">
+  <select name="dept"><option value="">{{ t('All departments') }}</option>{% for d in depts.values() %}<option value="{{ d['id'] }}" {{ 'selected' if dept == d['id']|string }}>{{ nm(d) }}</option>{% endfor %}</select>
+  <select name="status">{% for k, v in [('active', 'Active'), ('terminated', 'Terminated'), ('all', 'All')] %}<option value="{{ k }}" {{ 'selected' if status == k }}>{{ t(v) }}</option>{% endfor %}</select>
+  <button>{{ t('Search') }}</button>
+</form>
+<div class="card flush table-wrap"><table>
+  <thead><tr><th>{{ t('Code') }}</th><th>{{ t('Name') }}</th><th>{{ t('Department') }}</th><th>{{ t('Job title') }}</th><th>{{ t('Hire date') }}</th><th>{{ t('Phone') }}</th><th>{{ t('Status') }}</th></tr></thead>
+  <tbody>
+  {% for e in rows %}
+  <tr><td>{{ e['code'] }}</td><td><a href="{{ url_for('employees.profile', emp_id=e['id']) }}">{{ nm(e) }}</a></td>
+      <td>{{ nm(depts.get(e['department_id'])) }}</td><td>{{ e['job_title'] or '' }}</td><td>{{ e['hire_date'] or '' }}</td><td>{{ e['phone'] or '' }}</td>
+      <td><span class="tag {{ 'approved' if e['status'] == 'active' else 'rejected' }}">{{ t('Active' if e['status'] == 'active' else 'Terminated') }}</span></td></tr>
+  {% else %}<tr><td colspan="7" class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% if pages > 1 %}<div class="actions">{% for p in range(1, pages + 1) %}<a class="btn {{ '' if p == page else 'alt' }}" href="{{ url_for('employees.index', q=q, dept=dept, status=status, page=p) }}">{{ p }}</a>{% endfor %}</div>{% endif %}
+{% endblock %}

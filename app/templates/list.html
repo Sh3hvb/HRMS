@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ t(title) }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t(title) }}{% if note %} <span class="muted">{{ note }}</span>{% endif %}</h1>
+  <div class="actions">
+    {% for label, url in actions or [] %}<a class="btn alt" href="{{ url }}">{{ t(label) }}</a>{% endfor %}
+    {% if add %}<a class="btn" href="{{ add }}">{{ t('Add') }}</a>{% endif %}
+  </div>
+</div>
+<div class="card flush table-wrap"><table>
+  <thead><tr>{% for h in headers %}<th>{{ t(h) }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>{% for c in item.cells %}<td>{{ c if c is not none else '' }}</td>{% endfor %}
+    <td>
+      {% if item.edit %}<a href="{{ item.edit }}">{{ t('Edit') }}</a>{% endif %}
+      {% if item.delete %}<form method="post" action="{{ item.delete }}" data-confirm="{{ t('Delete this record?') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link danger">{{ t('Delete') }}</button></form>{% endif %}
+    </td></tr>
+  {% else %}
+    <tr><td colspan="{{ headers|length + 1 }}" class="muted">{{ t('Nothing here yet') }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Dashboard') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('Dashboard') }}</h1><span class="muted">{{ today }}</span></div>
+<div class="stats">
+  <div class="stat"><b>{{ stats.headcount }}</b><span>{{ t('Factory headcount') }}</span></div>
+  {% if can('hr') %}
+  <div class="stat"><b>{{ stats.present }}</b><span>{{ t('Present today') }}</span></div>
+  <div class="stat"><b>{{ stats.late }}</b><span>{{ t('Late today') }}</span></div>
+  <div class="stat"><b>{{ stats.leave }}</b><span>{{ t('On vacation today') }}</span></div>
+  <div class="stat"><b>{{ stats.absent }}</b><span>{{ t('Not punched yet') }}</span></div>
+  <div class="stat"><b><a href="{{ url_for('leaves.index', status='pending') }}">{{ pending }}</a></b><span>{{ t('Vacations waiting approval') }}</span></div>
+  {% endif %}
+</div>
+{% if unmatched and can('hr') %}
+<div class="note">{{ t('{n} fingerprint IDs are not linked to any employee.', n=unmatched|length) }} <a href="{{ url_for('attendance.users') }}">{{ t('Review') }}</a></div>
+{% endif %}
+<div class="two">
+  {% if can('hr') %}
+  <div class="card"><h2>{{ t('Absences, last 14 days') }}</h2>
+    {% if trend %}
+    {% set top = trend|map(attribute='value')|max %}
+    <div class="bars">{% for x in trend %}<div title="{{ x.label }}: {{ x.value }} ({{ x.pct }}%)"><span>{{ x.value }}</span><i style="height:{{ (75 * x.value / top) if top else 0 }}%"></i><span>{{ x.label }}</span></div>{% endfor %}</div>
+    {% else %}<p class="muted">{{ t('No attendance data yet') }}</p>{% endif %}
+  </div>
+  {% endif %}
+  <div class="card"><h2>{{ t('Employees by department') }}</h2>
+    <table>{% for d in depts %}<tr><td>{{ nm(d) }}</td><td class="n">{{ d.n }}</td><td style="width:45%"><div class="meter"><i style="width:{{ 100 * d.n / stats.headcount }}%"></i></div></td></tr>
+    {% else %}<tr><td class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}</table>
+  </div>
+  {% if can('hr') %}
+  <div class="card"><h2>{{ t('Coming up (45 days)') }}</h2>
+    <table>{% for date, label, e in alerts %}<tr><td>{{ date }}</td><td>{{ label }}</td><td><a href="{{ url_for('employees.profile', emp_id=e['id']) }}">{{ e['code'] }} - {{ nm(e) }}</a></td></tr>
+    {% else %}<tr><td class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card"><h2>{{ t('Not punched today') }}</h2>
+    <table>{% for e in absent_today %}<tr><td>{{ e['code'] }}</td><td><a href="{{ url_for('employees.profile', emp_id=e['id']) }}">{{ nm(e) }}</a></td></tr>
+    {% else %}<tr><td class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}</table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

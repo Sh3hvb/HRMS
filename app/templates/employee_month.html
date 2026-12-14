@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ nm(emp) }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ emp['code'] }} - {{ nm(emp) }}</h1><a href="{{ url_for('employees.profile', emp_id=emp['id']) }}">{{ t('Employee file') }}</a></div>
+<form class="filters"><input type="month" name="month" value="{{ month }}"><button>{{ t('Show') }}</button></form>
+<div class="stats">
+  <div class="stat"><b>{{ summary.present }}</b><span>{{ t('Present') }}</span></div>
+  <div class="stat"><b>{{ summary.absent }}</b><span>{{ t('Absent') }}</span></div>
+  <div class="stat"><b>{{ summary.leave }}</b><span>{{ t('Leave') }}</span></div>
+  <div class="stat"><b>{{ summary.late + summary.early }}</b><span>{{ t('Late and early minutes') }}</span></div>
+  <div class="stat"><b>{{ '%.1f' % ((summary.ot_day + summary.ot_night + summary.ot_rest + summary.ot_holiday) / 60) }}</b><span>{{ t('Overtime (h)') }}</span></div>
+</div>
+<div class="card flush table-wrap"><table>
+  <thead><tr><th>{{ t('Date') }}</th><th>{{ t('Status') }}</th><th>{{ t('All punches') }}</th><th class="n">{{ t('Late (min)') }}</th><th class="n">{{ t('Early (min)') }}</th><th class="n">{{ t('Overtime (min)') }}</th></tr></thead>
+  <tbody>
+  {% for r in days if r.status != 'out' %}
+  <tr><td>{{ r.date }} <span class="muted">{{ t(r.date.strftime('%A')) }}</span></td>
+    <td><span class="tag {{ r.status }}">{{ nm(r.leave) if r.leave else t(status[r.status]) }}</span>{% if r.missing %} <span class="tag nodata">{{ t('One punch only') }}</span>{% endif %}</td>
+    <td>{% for p in r.punches %}{{ p.strftime('%H:%M') }}{{ ' · ' if not loop.last }}{% endfor %}</td>
+    <td class="n">{{ r.late or '' }}</td><td class="n">{{ r.early or '' }}</td><td class="n">{{ (r.ot_day + r.ot_night + r.ot_rest + r.ot_holiday) or '' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card"><h1>{{ code }}</h1>
+<p>{% if code == 403 %}{{ t('You do not have permission for this page.') }}{% elif code == 404 %}{{ t('Page not found.') }}{% else %}{{ t(message) }}{% endif %}</p>
+<a href="/">{{ t('Back to the dashboard') }}</a></div>
+{% endblock %}

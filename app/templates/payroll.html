@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Payroll') }}{% endblock %}
+{% block body %}
+<div class="head"><h1>{{ t('Payroll') }}</h1></div>
+<form class="card filters" method="post" action="{{ url_for('payroll.calculate') }}">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label>{{ t('Month') }} <input type="month" name="month" value="{{ month }}" required></label>
+  <button>{{ t('Calculate payroll') }}</button>
+</form>
+<div class="card flush table-wrap"><table>
+  <thead><tr><th>{{ t('Month') }}</th><th>{{ t('Status') }}</th><th class="n">{{ t('Employees') }}</th><th class="n">{{ t('Net to pay') }}</th><th class="n">{{ t('Total company cost') }}</th></tr></thead>
+  <tbody>
+  {% for r, n, net, cost in runs %}
+  <tr><td><a href="{{ url_for('payroll.view', run_id=r['id']) }}">{{ r['month'] }}</a></td><td><span class="tag {{ r['status'] }}">{{ t(r['status']|capitalize) }}</span></td><td class="n">{{ n }}</td><td class="n">{{ net|money }}</td><td class="n">{{ cost|money }}</td></tr>
+  {% else %}<tr><td colspan="5" class="muted">{{ t('Nothing here yet') }}</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}
