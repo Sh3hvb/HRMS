@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A data-free interactive preview of the HRMS interface.">
+  <title>HRMS · Interactive Preview</title>
+  <style>
+    :root { --navy:#102a43; --blue:#1677ff; --ink:#172b4d; --muted:#6b7c93; --line:#e6edf5; --page:#f4f7fb; --card:#fff; --green:#1f9d6a; --amber:#d88a0b; }
+    * { box-sizing:border-box } body { margin:0; font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--page) }
+    .shell { display:grid; grid-template-columns:238px 1fr; min-height:100vh }
+    aside { background:var(--navy); color:#dbeafe; padding:26px 15px; display:flex; flex-direction:column }
+    .brand { display:flex; align-items:center; gap:10px; padding:0 10px 26px; font-size:20px; font-weight:750; color:#fff }.brand span{display:grid;place-items:center;width:33px;height:33px;border-radius:9px;background:#3da5ff;font-size:17px}
+    .tag { margin:0 8px 22px; padding:8px 10px; color:#b7e0ff; background:#143c5d; border-radius:7px; font-size:12px }
+    nav { display:grid; gap:4px } nav button { appearance:none; border:0; text-align:left; color:#cbd9e8; background:transparent; border-radius:7px; padding:10px 12px; font:inherit; cursor:pointer } nav button:hover,nav button.active { background:#1d4e73; color:#fff } nav button i { display:inline-block; width:23px; font-style:normal }
+    .aside-foot { margin-top:auto; padding:18px 10px 0; border-top:1px solid #315976; color:#a9c4da; font-size:12px }
+    main { min-width:0 }.top { height:72px; display:flex; align-items:center; justify-content:space-between; padding:0 34px; background:#fff; border-bottom:1px solid var(--line) }.crumb{color:var(--muted)}.crumb b{color:var(--ink)}.preview{color:#875e00;background:#fff4d6;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+    .content { padding:32px 34px; max-width:1440px; margin:auto }.headline{display:flex;align-items:start;justify-content:space-between;gap:20px}.headline h1{margin:0;font-size:28px;letter-spacing:-.5px}.headline p{margin:6px 0 26px;color:var(--muted)}.primary{border:0;border-radius:7px;background:var(--blue);color:#fff;padding:10px 14px;font:inherit;font-weight:650;cursor:pointer;box-shadow:0 3px 7px #1677ff35}
+    .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:25px }.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:11px;box-shadow:0 2px 8px #102a4308}.stat{padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:3px}.trend{color:var(--green);font-size:12px;font-weight:650}.grid { display:grid;grid-template-columns:1.45fr 1fr;gap:18px }.panel h2{font-size:16px;margin:0;padding:18px 20px;border-bottom:1px solid var(--line)}.rows{padding:4px 20px}.row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row span:first-child{font-weight:600}.row small{display:block;color:var(--muted)}.badge{align-self:center;border-radius:999px;padding:4px 9px;font-size:12px;font-weight:700}.ok{background:#e6f7ef;color:#16794f}.warn{background:#fff4dc;color:#9a6200}.bars{padding:20px}.bar{margin:0 0 17px}.bar label{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}.track{height:9px;background:#edf2f7;border-radius:99px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#3da5ff,#1677ff);border-radius:99px}
+    .tablewrap{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}.table-top{padding:17px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center}.table-top h2{font-size:16px;margin:0}.search{border:1px solid #d7e1ec;border-radius:7px;padding:8px 10px;min-width:205px;font:inherit}table{width:100%;border-collapse:collapse;text-align:left}th{background:#f8fafc;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}th,td{padding:13px 20px;border-top:1px solid var(--line)}td{font-size:14px}.employee{font-weight:650}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#36b37e;margin-right:6px}.empty{padding:25px;text-align:center;color:var(--muted)}
+    .toast{position:fixed;right:24px;bottom:24px;background:#173b5c;color:#fff;padding:13px 17px;border-radius:8px;box-shadow:0 12px 30px #102a4366;transform:translateY(85px);transition:.25s}.toast.show{transform:translateY(0)}
+    @media(max-width:850px){.shell{grid-template-columns:1fr}aside{display:none}.content{padding:24px 18px}.top{padding:0 18px}.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.headline{display:block}.primary{margin-bottom:17px}}@media(max-width:480px){.stats{grid-template-columns:1fr}.table-top{display:block}.search{margin-top:10px;width:100%}th:nth-child(3),td:nth-child(3){display:none}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><span>H</span> HRMS</div>
+      <div class="tag">INTERACTIVE PREVIEW · NO LIVE DATA</div>
+      <nav>
+        <button class="active" data-view="Dashboard"><i>⌂</i>Dashboard</button>
+        <button data-view="Employees"><i>♙</i>Employees</button>
+        <button data-view="Attendance"><i>◷</i>Attendance</button>
+        <button data-view="Leave management"><i>◫</i>Leave management</button>
+        <button data-view="Payroll"><i>▤</i>Payroll</button>
+        <button data-view="Reports"><i>◔</i>Reports</button>
+      </nav>
+      <div class="aside-foot">Arabic & English HR management<br>Preview interface only</div>
+    </aside>
+    <main>
+      <header class="top"><div class="crumb"><b id="crumb">Dashboard</b> <span> / HR management</span></div><div class="preview">● DEMO MODE</div></header>
+      <section class="content">
+        <div class="headline"><div><h1 id="title">Good morning</h1><p id="subtitle">Here is an overview of your workforce today.</p></div><button class="primary" id="action">+ Add employee</button></div>
+        <div class="stats"><div class="stat"><small>Active employees</small><strong>24</strong><span class="trend">↑ 2 this month</span></div><div class="stat"><small>Present today</small><strong>21</strong><span class="trend">87.5% attendance</span></div><div class="stat"><small>Pending leave requests</small><strong>3</strong><span class="trend" style="color:var(--amber)">Needs review</span></div><div class="stat"><small>Payroll status</small><strong>Draft</strong><span class="trend">Ready to review</span></div></div>
+        <div class="grid"><section class="panel"><h2>Today’s attendance</h2><div class="rows"><div class="row"><div><span>On time</span><small>21 employees checked in</small></div><b class="badge ok">Good</b></div><div class="row"><div><span>Late arrivals</span><small>2 employees need review</small></div><b class="badge warn">Review</b></div><div class="row"><div><span>Awaiting check-in</span><small>1 scheduled employee</small></div><b class="badge warn">Pending</b></div></div></section><section class="panel"><h2>Department overview</h2><div class="bars"><div class="bar"><label><span>Operations</span><b>10</b></label><div class="track"><div class="fill" style="width:83%"></div></div></div><div class="bar"><label><span>Administration</span><b>7</b></label><div class="track"><div class="fill" style="width:58%"></div></div></div><div class="bar"><label><span>Finance</span><b>4</b></label><div class="track"><div class="fill" style="width:33%"></div></div></div><div class="bar"><label><span>People</span><b>3</b></label><div class="track"><div class="fill" style="width:25%"></div></div></div></div></section></div>
+        <section class="tablewrap"><div class="table-top"><h2 id="table-title">Employee directory</h2><input class="search" id="search" placeholder="Search demo records"></div><table><thead><tr><th>Code</th><th>Employee</th><th>Department</th><th>Status</th></tr></thead><tbody id="records"></tbody></table><div id="empty" class="empty" hidden>No matching preview records.</div></section>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast">This is a preview — no data is saved.</div>
+  <script>
+    const records=[['EMP-001','Example employee','Operations'],['EMP-002','Sample user','Administration'],['EMP-003','Demo account','Finance'],['EMP-004','Preview user','People']];
+    const tbody=document.querySelector('#records'),empty=document.querySelector('#empty'),search=document.querySelector('#search');
+    function draw(){const q=search.value.toLowerCase();const shown=records.filter(r=>r.join(' ').toLowerCase().includes(q));tbody.innerHTML=shown.map(r=>`<tr><td>${r[0]}</td><td class="employee">${r[1]}</td><td>${r[2]}</td><td><span class="dot"></span>Active</td></tr>`).join('');empty.hidden=shown.length>0} draw(); search.addEventListener('input',draw);
+    const toast=document.querySelector('#toast'); function notice(){toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2400)} document.querySelector('#action').addEventListener('click',notice);
+    document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelector('nav .active').classList.remove('active');b.classList.add('active');const view=b.dataset.view;document.querySelector('#crumb').textContent=view;document.querySelector('#title').textContent=view;document.querySelector('#subtitle').textContent=`A safe, static preview of the ${view.toLowerCase()} workspace.`;document.querySelector('#table-title').textContent=view==='Employees'?'Employee directory':`${view} preview`;notice()}));
+  </script>
+</body>
+</html>
+
